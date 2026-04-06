@@ -50,6 +50,27 @@ async function login(req, res, next) {
   }
 }
 
+/**
+ * Get current admin profile
+ * GET /api/auth/me
+ */
+async function getProfile(req, res, next) {
+  try {
+    const admin = await Admin.findById(req.admin.id);
+    if (!admin) {
+      throw new AuthenticationError('Admin not found');
+    }
+
+    res.json({
+      success: true,
+      data: admin.toJSON()
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
-  login
+  login,
+  getProfile
 };

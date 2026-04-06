@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { login } = require('../controllers/authController');
+const { login, getProfile } = require('../controllers/authController');
+const { authenticate } = require('../middlewares/authMiddleware');
 
 /**
  * Auth Routes
@@ -9,5 +10,8 @@ const { login } = require('../controllers/authController');
 
 // POST /api/auth/login - Admin login
 router.post('/login', login);
+
+// GET /api/auth/me - Get current admin profile (protected)
+router.get('/me', authenticate, getProfile);
 
 module.exports = router;
