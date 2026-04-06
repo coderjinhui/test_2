@@ -1,4 +1,5 @@
 const Category = require('../models/Category');
+const Article = require('../models/Article');
 const { ValidationError, NotFoundError, ConflictError } = require('../middlewares/errorHandler');
 
 /**
@@ -87,8 +88,41 @@ async function update(req, res, next) {
   }
 }
 
+/**
+ * Delete category
+ * DELETE /api/categories/:id
+ */
+async function deleteCategory(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    // Check if category exists
+    const category = await Category.findById(id);
+    if (!category) {
+      throw new NotFoundError('Category not found');
+    }
+
+    // Check if there are associated articles
+    const articleCount = await Article.countDocuments({ category: id });
+    if (articleCount > 0) {
+      throw new ConflictError(`Cannot delete category: ${articleCount} article(s) are associated with this category`);
+    }
+
+    // Delete the category
+    await Category.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      message: 'Category deleted successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getAll,
   create,
-  update
+  update,
+  delete: deleteCategory
 };

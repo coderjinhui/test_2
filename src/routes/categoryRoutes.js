@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { create, getAll, update } = require('../controllers/categoryController');
+const { create, getAll, update, delete: deleteCategory } = require('../controllers/categoryController');
 
 /**
  * Category Routes
@@ -15,5 +15,8 @@ router.get('/', getAll);
 
 // PUT /api/categories/:id - Update category
 router.put('/:id', update);
+
+// DELETE /api/categories/:id - Delete category
+router.delete('/:id', deleteCategory);
 
 module.exports = router;
