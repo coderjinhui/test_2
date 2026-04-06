@@ -1,22 +1,23 @@
 const express = require('express');
 const router = express.Router();
 const { create, getAll, update, delete: deleteCategory } = require('../controllers/categoryController');
+const { authenticate } = require('../middlewares/authMiddleware');
 
 /**
  * Category Routes
  * Base path: /api/categories
  */
 
-// POST /api/categories - Create category
-router.post('/', create);
-
-// GET /api/categories - Get all categories
+// GET /api/categories - Get all categories (public)
 router.get('/', getAll);
 
-// PUT /api/categories/:id - Update category
-router.put('/:id', update);
+// POST /api/categories - Create category (protected)
+router.post('/', authenticate, create);
 
-// DELETE /api/categories/:id - Delete category
-router.delete('/:id', deleteCategory);
+// PUT /api/categories/:id - Update category (protected)
+router.put('/:id', authenticate, update);
+
+// DELETE /api/categories/:id - Delete category (protected)
+router.delete('/:id', authenticate, deleteCategory);
 
 module.exports = router;
