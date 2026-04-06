@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { create } = require('../controllers/categoryController');
+const { create, getAll } = require('../controllers/categoryController');
 
 /**
  * Category Routes
@@ -9,5 +9,8 @@ const { create } = require('../controllers/categoryController');
 
 // POST /api/categories - Create category
 router.post('/', create);
+
+// GET /api/categories - Get all categories
+router.get('/', getAll);
 
 module.exports = router;
