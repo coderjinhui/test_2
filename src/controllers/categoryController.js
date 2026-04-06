@@ -1,5 +1,5 @@
 const Category = require('../models/Category');
-const { ValidationError } = require('../middlewares/errorHandler');
+const { ValidationError, NotFoundError, ConflictError } = require('../middlewares/errorHandler');
 
 /**
  * Get all categories
@@ -43,7 +43,52 @@ async function create(req, res, next) {
   }
 }
 
+/**
+ * Update category
+ * PUT /api/categories/:id
+ */
+async function update(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { name } = req.body;
+
+    // Validate input
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      throw new ValidationError('Category name is required');
+    }
+
+    const trimmedName = name.trim();
+
+    // Check if category exists
+    const category = await Category.findById(id);
+    if (!category) {
+      throw new NotFoundError('Category not found');
+    }
+
+    // Check if name already exists (excluding current category)
+    const existingCategory = await Category.findOne({
+      name: trimmedName,
+      _id: { $ne: id }
+    });
+    if (existingCategory) {
+      throw new ConflictError('Category name already exists');
+    }
+
+    // Update category
+    category.name = trimmedName;
+    await category.save();
+
+    res.json({
+      success: true,
+      data: category
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getAll,
-  create
+  create,
+  update
 };
