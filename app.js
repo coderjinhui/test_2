@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 // Import routes
 const authRoutes = require('./src/routes/authRoutes');
 const categoryRoutes = require('./src/routes/categoryRoutes');
+const articleRoutes = require('./src/routes/articleRoutes');
 
 // Import error handlers
 const { errorHandler, notFoundHandler } = require('./src/middlewares/errorHandler');
@@ -51,6 +52,7 @@ app.get('/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/articles', articleRoutes);
 
 /**
  * Error Handling
