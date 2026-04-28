@@ -1,8 +1,11 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models import Base
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.books import router as books_router
@@ -10,9 +13,17 @@ from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
 from app.routers.orders import router as orders_router
 from app.routers.payment import router as payment_router
-from database import get_db
+from database import engine, get_db
 
-app = FastAPI(title="Online Bookstore API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+
+
+app = FastAPI(title="Online Bookstore API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
