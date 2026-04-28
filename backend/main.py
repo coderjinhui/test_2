@@ -4,6 +4,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.routers.auth import router as auth_router
+from app.routers.books import router as books_router
+from app.routers.categories import router as categories_router
 from database import get_db
 
 app = FastAPI(title="Online Bookstore API", version="1.0.0")
@@ -17,6 +19,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix="/api/auth")
+app.include_router(books_router, prefix="/api/books")
+app.include_router(categories_router, prefix="/api/categories")
 
 
 @app.get("/api/health")
