@@ -8,6 +8,8 @@ from app.routers.auth import router as auth_router
 from app.routers.books import router as books_router
 from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
+from app.routers.orders import router as orders_router
+from app.routers.payment import router as payment_router
 from database import get_db
 
 app = FastAPI(title="Online Bookstore API", version="1.0.0")
@@ -25,6 +27,8 @@ app.include_router(admin_router, prefix="/api/admin")
 app.include_router(books_router, prefix="/api/books")
 app.include_router(cart_router, prefix="/api/cart")
 app.include_router(categories_router, prefix="/api/categories")
+app.include_router(orders_router, prefix="/api/orders")
+app.include_router(payment_router, prefix="/api/orders")
 
 
 @app.get("/api/health")
