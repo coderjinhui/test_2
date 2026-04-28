@@ -15,6 +15,7 @@ const OrdersPage = lazy(() => import('./pages/OrdersPage'));
 const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminBooksPage = lazy(() => import('./pages/admin/AdminBooksPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
@@ -54,10 +55,12 @@ const App = () => (
               </Route>
 
               <Route element={<ProtectedRoute requireAdmin />}>
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/admin/books" element={<AdminBooksPage />} />
-                <Route path="/admin/categories" element={<AdminCategoriesPage />} />
-                <Route path="/admin/orders" element={<AdminOrdersPage />} />
+                <Route element={<AdminLayout />}>
+                  <Route path="/admin" element={<AdminDashboard />} />
+                  <Route path="/admin/books" element={<AdminBooksPage />} />
+                  <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+                  <Route path="/admin/orders" element={<AdminOrdersPage />} />
+                </Route>
               </Route>
 
               <Route path="*" element={<NotFound />} />
