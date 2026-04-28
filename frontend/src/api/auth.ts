@@ -1,5 +1,13 @@
 import client from './client';
 
+export interface User {
+  id: number;
+  email: string;
+  username: string;
+  role: string;
+  is_active: boolean;
+}
+
 interface LoginParams {
   email: string;
   password: string;

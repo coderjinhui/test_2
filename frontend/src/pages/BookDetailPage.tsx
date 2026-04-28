@@ -1,6 +1,18 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb, Button, Col, message, Result, Row, Space, Spin, Tag, Typography } from 'antd';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+  Breadcrumb,
+  Button,
+  Col,
+  Divider,
+  message,
+  Result,
+  Row,
+  Space,
+  Spin,
+  Tag,
+  Typography,
+} from 'antd';
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import { useBook } from '../api/books';
 import { useAddToCart } from '../api/cart';
@@ -11,58 +23,98 @@ const { Title, Text, Paragraph } = Typography;
 
 const PLACEHOLDER =
   'data:image/svg+xml;base64,' +
-  'PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI4MCIgZmlsbD0iI2YwZjBmMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYmZiZmJmIiBmb250LXNpemU9IjE0Ij5ObyBDb3ZlcjwvdGV4dD48L3N2Zz4=';
+  'PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI4MCIgZmlsbD0iI2YwZjBmMCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2JmYmZiZiIgZm9udC1zaXplPSIxNCI+Tm8gQ292ZXI8L3RleHQ+PC9zdmc+';
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const bookId = Number(id);
+  const isValidId = !Number.isNaN(bookId) && bookId > 0;
+
   const { isAuthenticated } = useAuth();
-  const { data: book, isLoading, isError, error } = useBook(Number(id));
+  const { data: book, isLoading, error } = useBook(bookId);
   const addToCart = useAddToCart();
+
   const [quantity, setQuantity] = useState(1);
+
+  const handleAddToCart = async () => {
+    try {
+      await addToCart.mutateAsync({ book_id: bookId, quantity });
+      message.success('已加入购物车');
+      setQuantity(1);
+    } catch {
+      message.error('加入购物车失败，请重试');
+    }
+  };
+
+  if (!isValidId) {
+    return (
+      <Result
+        status="404"
+        title="图书不存在"
+        subTitle="未找到该图书，请检查链接是否正确"
+        extra={
+          <Link to="/">
+            <Button type="primary">返回首页</Button>
+          </Link>
+        }
+      />
+    );
+  }
 
   if (isLoading) {
     return (
-      <div style={{ textAlign: 'center', paddingTop: 80 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 120 }}>
         <Spin size="large" />
       </div>
     );
   }
 
-  if (isError || !book) {
-    const status = (error as any)?.response?.status;
+  if (error || !book) {
     return (
-      <div style={{ paddingTop: 40 }}>
-        <Result
-          status={status === 404 ? '404' : 'error'}
-          title={status === 404 ? '图书未找到' : '加载失败'}
-          subTitle={
-            status === 404
-              ? '该图书不存在或已下架'
-              : '请稍后重试'
-          }
-          extra={
-            <Button type="primary" onClick={() => navigate('/')}>
-              返回首页
-            </Button>
-          }
-        />
-      </div>
+      <Result
+        status="error"
+        title="加载失败"
+        subTitle="获取图书信息时出错，请稍后重试"
+        extra={
+          <Button onClick={() => window.location.reload()}>重新加载</Button>
+        }
+      />
     );
   }
 
-  const outOfStock = book.stock <= 0;
+  const stockLabel = book.stock > 0
+    ? <Tag color="green">有货（库存 {book.stock} 件）</Tag>
+    : <Tag color="red">暂时缺货</Tag>;
 
-  const handleAddToCart = () => {
-    addToCart.mutate(
-      { book_id: book.id, quantity },
-      {
-        onSuccess: () => message.success('已加入购物车'),
-        onError: (err: any) =>
-          message.error(err.response?.data?.detail || '添加失败，请稍后重试'),
-      },
-    );
-  };
+  const cartButton = !isAuthenticated ? (
+    <Link to={`/login?redirect=/books/${book.id}`}>
+      <Button type="primary" size="large" icon={<ShoppingCartOutlined />}>
+        请先登录
+      </Button>
+    </Link>
+  ) : book.stock === 0 ? (
+    <Button type="primary" size="large" disabled icon={<ShoppingCartOutlined />}>
+      暂时缺货
+    </Button>
+  ) : (
+    <Space>
+      <QuantityInput
+        value={quantity}
+        max={book.stock}
+        onChange={setQuantity}
+      />
+      <Button
+        type="primary"
+        size="large"
+        icon={<ShoppingCartOutlined />}
+        loading={addToCart.isPending}
+        onClick={handleAddToCart}
+      >
+        加入购物车
+      </Button>
+    </Space>
+  );
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
@@ -118,11 +170,7 @@ export default function BookDetailPage() {
           </div>
 
           <div style={{ marginTop: 12 }}>
-            {outOfStock ? (
-              <Text type="danger">缺货</Text>
-            ) : (
-              <Text type="secondary">库存: {book.stock}</Text>
-            )}
+            {stockLabel}
           </div>
 
           <div
@@ -134,33 +182,7 @@ export default function BookDetailPage() {
             }}
           >
             <Space size="middle" wrap>
-              {!outOfStock && (
-                <QuantityInput
-                  value={quantity}
-                  onChange={setQuantity}
-                  max={book.stock}
-                />
-              )}
-              {isAuthenticated ? (
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<ShoppingCartOutlined />}
-                  disabled={outOfStock}
-                  loading={addToCart.isPending}
-                  onClick={handleAddToCart}
-                >
-                  {outOfStock ? '暂时缺货' : '加入购物车'}
-                </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  size="large"
-                  onClick={() => navigate('/login')}
-                >
-                  请先登录
-                </Button>
-              )}
+              {cartButton}
             </Space>
           </div>
         </Col>
