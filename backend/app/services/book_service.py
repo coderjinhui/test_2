@@ -28,23 +28,20 @@ class BookService:
     def __init__(self, db: AsyncSession):
         self.repo = BookRepository(db)
 
-    async def get_all(
+    async def get_book_list(
         self,
         keyword: str | None = None,
         category_id: int | None = None,
         page: int = 1,
         size: int = 20,
     ) -> BookListResponse:
-        offset = (page - 1) * size
-        items = await self.repo.get_all(
+        items, total = await self.repo.get_list(
             keyword=keyword,
             category_id=category_id,
-            offset=offset,
-            limit=size,
+            page=page,
+            size=size,
         )
-        total = await self.repo.count(keyword=keyword, category_id=category_id)
-        pages = ceil(total / size) if total > 0 else 0
-
+        pages = (total + size - 1) // size if size > 0 else 0
         return BookListResponse(
             items=items,
             total=total,
@@ -53,13 +50,10 @@ class BookService:
             pages=pages,
         )
 
-    async def get_by_id(self, book_id: int):
+    async def get_book_detail(self, book_id: int):
         book = await self.repo.get_by_id(book_id)
-        if book is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Book not found",
-            )
+        if not book:
+            raise HTTPException(status_code=404, detail="Book not found")
         return book
 
     async def create(
@@ -86,7 +80,7 @@ class BookService:
         data: BookUpdate,
         cover_image: UploadFile | None = None,
     ):
-        book = await self.get_by_id(book_id)
+        book = await self.get_book_detail(book_id)
 
         if data.isbn is not None and data.isbn != book.isbn:
             existing = await self.repo.get_by_isbn(data.isbn)
@@ -105,7 +99,7 @@ class BookService:
         return await self.repo.update(book, update_data)
 
     async def delete(self, book_id: int):
-        book = await self.get_by_id(book_id)
+        book = await self.get_book_detail(book_id)
         self._delete_cover_image(book.cover_image_url)
         await self.repo.delete(book)
 
