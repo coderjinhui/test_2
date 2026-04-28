@@ -99,3 +99,17 @@ class OrderService:
 
     async def get_user_orders(self, user: User) -> list[Order]:
         return await self.order_repo.get_by_user_id(user.id)
+
+    async def get_all_orders(
+        self, page: int = 1, size: int = 20
+    ) -> tuple[list[Order], int]:
+        return await self.order_repo.get_all_for_admin(page=page, size=size)
+
+    async def update_order_status(self, order_id: int, status: OrderStatus) -> Order:
+        order = await self.order_repo.get_by_id(order_id)
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found",
+            )
+        return await self.order_repo.update(order, status=status)
