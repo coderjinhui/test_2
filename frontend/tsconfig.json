@@ -14,8 +14,14 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+<<<<<<< HEAD
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src", "vite.config.ts"]
+=======
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+>>>>>>> task/task-fbdfb8155852
 }

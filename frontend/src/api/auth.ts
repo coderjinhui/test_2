@@ -1,33 +1,27 @@
 import client from './client';
 
-export interface User {
-  id: number;
-  username: string;
+interface LoginParams {
   email: string;
-  role: string;
+  password: string;
 }
 
-export interface AuthResponse {
-  access_token: string;
-  token_type: string;
-  user: User;
+interface RegisterParams {
+  email: string;
+  username: string;
+  password: string;
 }
 
-export async function login(email: string, password: string): Promise<AuthResponse> {
-  const { data } = await client.post<AuthResponse>('/auth/login', { email, password });
+export async function login(params: LoginParams) {
+  const { data } = await client.post('/auth/login', params);
   return data;
 }
 
-export async function register(
-  username: string,
-  email: string,
-  password: string,
-): Promise<AuthResponse> {
-  const { data } = await client.post<AuthResponse>('/auth/register', { username, email, password });
+export async function register(params: RegisterParams) {
+  const { data } = await client.post('/auth/register', params);
   return data;
 }
 
-export async function getMe(): Promise<User> {
-  const { data } = await client.get<User>('/auth/me');
+export async function getMe() {
+  const { data } = await client.get('/auth/me');
   return data;
 }
