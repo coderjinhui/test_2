@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -32,3 +32,34 @@ class OrderRepository:
             .order_by(Order.created_at.desc())
         )
         return list(result.unique().scalars().all())
+
+    async def get_all_for_admin(
+        self, page: int = 1, size: int = 20
+    ) -> tuple[list[Order], int]:
+        count_query = select(func.count(Order.id))
+        total_result = await self.db.execute(count_query)
+        total = total_result.scalar_one()
+
+        query = (
+            select(Order)
+            .options(
+                joinedload(Order.items).joinedload(OrderItem.book),
+                joinedload(Order.payment),
+                joinedload(Order.user),
+            )
+            .order_by(Order.created_at.desc())
+            .offset((page - 1) * size)
+            .limit(size)
+        )
+        result = await self.db.execute(query)
+        items = list(result.unique().scalars().all())
+
+        return items, total
+
+    async def update(self, order: Order, **kwargs) -> Order:
+        for key, value in kwargs.items():
+            if value is not None:
+                setattr(order, key, value)
+        await self.db.commit()
+        await self.db.refresh(order)
+        return order

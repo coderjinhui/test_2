@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.books import router as books_router
 from app.routers.cart import router as cart_router
@@ -20,6 +21,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix="/api/auth")
+app.include_router(admin_router, prefix="/api/admin")
 app.include_router(books_router, prefix="/api/books")
 app.include_router(cart_router, prefix="/api/cart")
 app.include_router(categories_router, prefix="/api/categories")
