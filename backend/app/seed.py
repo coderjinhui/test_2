@@ -38,7 +38,6 @@ async def seed():
         await db.flush()
         print("Created users: admin@bookstore.com / admin123, user@bookstore.com / user123")
 
-    async with async_session() as db:
         # Create categories
         categories_data = [
             ("文学", "中外文学名著、小说、诗歌、散文等"),
@@ -55,12 +54,7 @@ async def seed():
             categories[name] = cat
         print(f"Created {len(categories_data)} categories")
 
-    async with async_session() as db:
-        # Re-fetch categories with IDs
-        result = await db.execute(select(Category))
-        cat_list = list(result.scalars().all())
-        cat_map = {c.name: c for c in cat_list}
-
+        # Create books
         books_data = [
             # 文学
             ("红楼梦", "曹雪芹", "9787020002207", 59.80, 100, "中国古典四大名著之首", "文学"),
@@ -97,7 +91,7 @@ async def seed():
                 price=price,
                 stock=stock,
                 description=desc,
-                category_id=cat_map[cat_name].id,
+                category_id=categories[cat_name].id,
                 cover_image_url=None,
             )
             db.add(book)
