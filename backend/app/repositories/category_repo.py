@@ -18,6 +18,12 @@ class CategoryRepository:
         )
         return result.scalar_one_or_none()
 
+    async def get_by_name(self, name: str) -> Category | None:
+        result = await self.db.execute(
+            select(Category).where(Category.name == name)
+        )
+        return result.scalar_one_or_none()
+
     async def create(
         self, name: str, description: str | None = None
     ) -> Category:
