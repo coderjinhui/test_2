@@ -4,11 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import User
 from app.repositories.book_repo import BookRepository
 from app.repositories.cart_repo import CartRepository
+from app.repositories.cart_item_repo import CartItemRepository
 
 
 class CartService:
     def __init__(self, db: AsyncSession):
         self.cart_repo = CartRepository(db)
+        self.cart_item_repo = CartItemRepository(db)
         self.book_repo = BookRepository(db)
 
     async def get_cart(self, user: User) -> list:
